@@ -1,0 +1,11 @@
+{% extends 'main/base.html' %}
+
+{% block body %}
+
+<form action="{% url 'upload_exel' %}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="file">
+    <button type="submit">загрузить</button>
+</form>
+
+{% endblock %}
