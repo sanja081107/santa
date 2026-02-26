@@ -10,20 +10,22 @@ from main.models import *
 def pageNotFound(request, exception):
     return HttpResponseNotFound('<h1>Page not found</h1>')
 
+
 def home(request):
     context = {'title': 'Главная'}
     return render(request, 'main/index.html', context)
+
 
 def search(request):
     q = request.GET.get('q')
     if q is not None and q != '':
         q = '`' + q
         codes = Codes.objects.filter(code__startswith=q)[:10]
-        print(codes[0].code)
     elif q == '':
         codes = ''
     context = {'codes': codes}
     return render(request, 'main/search-results.html', context)
+
 
 class CodeDetail(DetailView):
     model = Codes
@@ -39,16 +41,18 @@ class CodeDetail(DetailView):
 
 
 def codes_download(request):
-    return render(request, 'main/codes_download.html')
-
-
-def upload_exel(request):
-    if request.method == 'POST' and request.FILES['file']:
+    try:
+        # if request.method == 'POST' and request.FILES['file']:
         file = request.FILES['file']
-
         df = pd.read_excel(file)
         df = df.to_json(orient='split')
-        upload_file_task.delay(df)
 
+        upload_file_task.delay(df)
         return HttpResponse("Данные обрабатываются")
-    return HttpResponse("Ошибка загрузки")
+
+    except:
+        if request.method == 'POST':
+            return HttpResponse("Ошибка загрузки")
+
+        return render(request, 'main/codes_download.html')
+
